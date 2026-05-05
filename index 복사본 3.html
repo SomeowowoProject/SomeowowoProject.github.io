@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project</title>
+<style>
+:root {
+    --bg-color: #ffffff;
+    --text-color: #000000;
+    --text-secondary: #777777;
+    --border-color: #eeeeee;
+    --cta-color: #0000ff;
+    --del-color: #ff0000;
+    --input-bg: transparent;
+    --hover-bg: #f9f9f9;
+}
+
+[data-theme="dark"] {
+    --bg-color: #000000;
+    --text-color: #ffffff;
+    --text-secondary: #888888;
+    --border-color: #222222;
+    --cta-color: #4488ff;
+    --del-color: #ff4444;
+    --input-bg: transparent;
+    --hover-bg: #111111;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    text-align: left !important;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    padding: 2rem 4rem;
+    max-width: 1440px;
+    margin: 0 auto;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 2rem;
+    margin-bottom: 4rem;
+    position: relative;
+}
+
+.logo {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    position: relative;
+}
+
+.logo::after {
+    content: '';
+    position: absolute;
+    top: calc(100% + 2rem);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    height: 1px;
+    background-color: var(--border-color);
+}
+
+.theme-switch-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-transform: lowercase;
+}
+
+.theme-switch-btn:hover {
+    color: var(--text-color);
+}
+
+header {
+    margin-bottom: 6rem;
+}
+
+h1 {
+    font-size: 3rem;
+    font-weight: 500;
+    letter-spacing: -1px;
+    margin-bottom: 1rem;
+    max-width: 800px;
+}
+
+p.subtitle {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+}
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 4rem;
+    align-items: start;
+    margin-bottom: 4rem;
+}
+
+.card-container {
+    perspective: 1200px;
+    width: 100%;
+    position: relative;
+    z-index: 0;
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+.card-container.dragging {
+    opacity: 0.4;
+}
+
+.card-container.drop-target-before {
+    position: relative;
+}
+.card-container.drop-target-before::before {
+    content: '';
+    position: absolute;
+    top: -2.2rem;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--text-color);
+    border-radius: 2px;
+    z-index: 10;
+}
+
+.card-container.drop-target-after {
+    position: relative;
+}
+.card-container.drop-target-after::after {
+    content: '';
+    position: absolute;
+    bottom: -2.2rem;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--text-color);
+    border-radius: 2px;
+    z-index: 10;
+}
+
+.card {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card.flip {
+    transform: rotateY(180deg);
+}
+
+.card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    left: 0;
+    top: 0;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-color);
+    overflow: hidden;
+}
+
+.card-front {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--hover-bg);
+    transform: rotateY(0deg) translateZ(1px);
+}
+
+.card-front.empty {
+    border: 1px dashed var(--border-color);
+}
+
+.card-back {
+    transform: rotateY(180deg) translateZ(1px);
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    gap: 0.5rem;
+    overflow-y: auto;
+}
+
+.preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.card-front.empty .preview-img {
+    display: none;
+}
+
+.upload-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    padding: 0;
+    pointer-events: auto;
+    display: none;
+}
+
+.card-front.empty .upload-text {
+    display: block;
+}
+
+.file-input {
+    display: none;
+}
+
+input, textarea {
+    width: 100%;
+    background: var(--input-bg);
+    border: none;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 1rem;
+    resize: none;
+    padding: 0.25rem 0;
+    outline: none;
+    border-bottom: 1px solid transparent;
+}
+
+input:focus, textarea:focus {
+    border-bottom-color: var(--text-color);
+}
+
+input::placeholder, textarea::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.5;
+}
+
+.back-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.back-description {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    min-height: 3rem;
+}
+
+.back-link {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.card-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+    flex: 1;
+}
+
+button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: opacity 0.2s;
+}
+
+button:hover {
+    opacity: 0.7;
+}
+
+.delete-btn {
+    color: var(--del-color);
+}
+
+.add-project-wrapper {
+    margin-top: 2rem;
+}
+
+.add-project-btn {
+    color: var(--text-color);
+    font-size: 1rem;
+    display: inline-block;
+    padding: 1rem 0;
+}
+
+footer {
+    margin-top: 8rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 1.5rem;
+    }
+    nav {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    h1 {
+        font-size: 2rem;
+    }
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Front text: sits below the card, hidden by default, slides open on hover */
+.front-text-wrapper {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.49s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-container:hover .front-text-wrapper.has-text:not(.flip-hidden) {
+    grid-template-rows: 1fr;
+}
+.front-text-inner {
+    overflow: hidden;
+    min-height: 0;
+}
+.front-text {
+    padding-top: 1rem;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.card-container:hover .front-text-wrapper.has-text:not(.flip-hidden) .front-text {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.3s ease 0.1s, transform 0.49s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.projects-grid.is-reordering .card-container:hover .front-text-wrapper.has-text:not(.flip-hidden) {
+    grid-template-rows: 0fr;
+    transform: translateY(-6px);
+}
+
+.projects-grid.is-reordering .card-container:hover .front-text-wrapper.has-text:not(.flip-hidden) .front-text {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: none;
+}
+
+.projects-grid.is-reordering .front-text-wrapper,
+.projects-grid.is-reordering .front-text {
+    transition: none;
+}
+
+.front-title {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--text-color);
+    margin-bottom: 0.25rem;
+}
+.front-description {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.card-container.push-down {
+    transition: transform 0.49s cubic-bezier(0.22, 1, 0.36, 1);
+}
+</style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">Project Dakdori.</div>
+    <div>
+        <button id="themeToggleBtn" class="theme-switch-btn">theme: system</button>
+    </div>
+</nav>
+
+<header id="home">
+    <h1>Dakdori</h1>
+    <p class="subtitle">Dakdori tells you about us.</p>
+</header>
+
+<section id="projects" class="projects-section">
+    <div class="projects-grid" id="projectsGrid">
+    </div>
+
+    <div class="add-project-wrapper">
+        <button id="addProjectBtn" class="add-project-btn">+ Add project</button>
+    </div>
+</section>
+
+<footer>
+    <p>This paper is the official form of Project DAKDORI External Communication Efficiency Team.<br>&copy; DAKDORI</p>
+</footer>
+
+<script>
+
+
+
+    const projectsGrid = document.getElementById('projectsGrid');
+    const addProjectBtn = document.getElementById('addProjectBtn');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const CLICK_SEQUENCE_DELAY = 300;
+    const LINK_OPEN_COOLDOWN = 800;
+    const TEXT_SAVE_DEBOUNCE = 250;
+    const CARD_REORDER_MIME = 'application/x-portfolio-card';
+    const CARD_COLUMN_TOLERANCE = 24;
+    const IMAGE_MAX_DIMENSION = 1600;
+    const IMAGE_MIN_DIMENSION = 480;
+    const IMAGE_INITIAL_QUALITY = 0.88;
+    const IMAGE_MIN_QUALITY = 0.46;
+    const IMAGE_QUALITY_STEP = 0.08;
+    const IMAGE_SCALE_STEP = 0.82;
+    const PORTFOLIO_DB_NAME = 'interactivePortfolioDB';
+    const PORTFOLIO_DB_VERSION = 1;
+    const PORTFOLIO_STORE_NAME = 'projects';
+    const PORTFOLIO_MIGRATION_FLAG_KEY = 'portfolioProjectsMigrated';
+    const PORTFOLIO_PROJECTS_KEY = 'portfolioProjects';
+    const PORTFOLIO_PROJECT_ORDER_KEY = 'portfolioProjectOrder';
+
+    // Theme Management
+    const themes = ['system', 'light', 'dark'];
+    let currentThemeIndex = 0;
+    let portfolioDb = null;
+    let storageMode = 'indexeddb';
+    let projectsData = [];
+    let draggedProjectId = null;
+    let dragPreviewElement = null;
+
+    function renderThemeButton(theme) {
+        if (theme === 'system') {
+            themeToggleBtn.innerHTML = 'theme: system';
+            return;
+        }
+        if (theme === 'light') {
+            themeToggleBtn.innerHTML = 'theme: light';
+            return;
+        }
+        themeToggleBtn.innerHTML = 'theme: dark';
+    }
+    const savedTheme = localStorage.getItem('portfolioTheme') || 'system';
+    currentThemeIndex = themes.indexOf(savedTheme) !== -1 ? themes.indexOf(savedTheme) : 0;
+
+    function applyTheme(theme) {
+        if (theme === 'system') {
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+        } else {
+            document.documentElement.setAttribute('data-theme', theme);
+        }
+
+        renderThemeButton(theme);
+        localStorage.setItem('portfolioTheme', theme);
+    }
+
+    // Apply initial theme
+    applyTheme(themes[currentThemeIndex]);
+
+    // System theme change listener
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (themes[currentThemeIndex] === 'system') {
+            applyTheme('system');
+        }
+    });
+
+    themeToggleBtn.addEventListener('click', () => {
+        currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+        applyTheme(themes[currentThemeIndex]);
+    });
+
+    function getProjectsSortedByOrder(projects = projectsData) {
+        return projects
+            .slice()
+            .sort((left, right) => {
+                if (left.sortOrder !== right.sortOrder) {
+                    return left.sortOrder - right.sortOrder;
+                }
+
+                if (left.createdAt !== right.createdAt) {
+                    return left.createdAt - right.createdAt;
+                }
+
+                return String(left.id).localeCompare(String(right.id));
+            });
+    }
+
+    function readStoredProjectOrder() {
+        try {
+            const parsedOrder = JSON.parse(localStorage.getItem(PORTFOLIO_PROJECT_ORDER_KEY)) || [];
+            if (!Array.isArray(parsedOrder)) {
+                return [];
+            }
+
+            return parsedOrder.map((projectId) => String(projectId));
+        } catch (error) {
+            console.error('저장된 프로젝트 순서를 읽는 중 오류:', error);
+            return [];
+        }
+    }
+
+    function saveProjectOrderSnapshot(showAlert = true, projects = projectsData) {
+        try {
+            const orderedProjectIds = getProjectsSortedByOrder(projects).map((project) => String(project.id));
+            localStorage.setItem(PORTFOLIO_PROJECT_ORDER_KEY, JSON.stringify(orderedProjectIds));
+            return true;
+        } catch (error) {
+            console.error('프로젝트 순서 스냅샷 저장 중 오류:', error);
+            if (showAlert) {
+                alert('카드 순서를 저장하는 중 문제가 발생했습니다.');
+            }
+            return false;
+        }
+    }
+
+    function applyStoredProjectOrder(projects) {
+        const orderedProjects = getProjectsSortedByOrder(projects);
+        const storedProjectOrder = readStoredProjectOrder();
+
+        if (storedProjectOrder.length === 0) {
+            return orderedProjects;
+        }
+
+        const orderIndexMap = new Map(storedProjectOrder.map((projectId, index) => [String(projectId), index]));
+
+        orderedProjects.sort((left, right) => {
+            const leftIndex = orderIndexMap.has(String(left.id))
+                ? orderIndexMap.get(String(left.id))
+                : Number.MAX_SAFE_INTEGER;
+            const rightIndex = orderIndexMap.has(String(right.id))
+                ? orderIndexMap.get(String(right.id))
+                : Number.MAX_SAFE_INTEGER;
+
+            if (leftIndex !== rightIndex) {
+                return leftIndex - rightIndex;
+            }
+
+            if (left.sortOrder !== right.sortOrder) {
+                return left.sortOrder - right.sortOrder;
+            }
+
+            if (left.createdAt !== right.createdAt) {
+                return left.createdAt - right.createdAt;
+            }
+
+            return String(left.id).localeCompare(String(right.id));
+        });
+
+        orderedProjects.forEach((project, index) => {
+            project.sortOrder = index;
+        });
+
+        return orderedProjects;
+    }
+
+    function saveProjectsData(showAlert = true) {
+        try {
+            const serializedProjects = getProjectsSortedByOrder().map((project) => ({
+                id: project.id,
+                sortOrder: project.sortOrder,
+                title: project.title,
+                description: project.description,
+                imageSrc: project.imageSrc || project.previewUrl || '',
+                linkUrl: project.linkUrl,
+                createdAt: project.createdAt,
+                updatedAt: project.updatedAt
+            }));
+            localStorage.setItem(PORTFOLIO_PROJECTS_KEY, JSON.stringify(serializedProjects));
+            return true;
+        } catch (e) {
+            console.error('로컬 스토리지 저장 용량 초과 가능성:', e);
+            if (showAlert) {
+                alert('브라우저 저장 공간이 부족합니다. 이미지를 더 작게 올리거나 일부 프로젝트를 삭제해 주세요.');
+            }
+            return false;
+        }
+    }
+
+    function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('이미지 파일을 읽는 중 오류가 발생했습니다.'));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function dataUrlToBlob(dataUrl) {
+        const [header, data] = dataUrl.split(',');
+        if (!header || data === undefined) {
+            throw new Error('잘못된 데이터 URL 형식입니다.');
+        }
+
+        const mimeMatch = header.match(/data:([^;]+)(;base64)?/);
+        const mimeType = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+        const byteString = header.includes(';base64') ? atob(data) : decodeURIComponent(data);
+        const bytes = new Uint8Array(byteString.length);
+
+        for (let i = 0; i < byteString.length; i++) {
+            bytes[i] = byteString.charCodeAt(i);
+        }
+
+        return new Blob([bytes], { type: mimeType });
+    }
+
+    function loadImageElement(src) {
+        return new Promise((resolve, reject) => {
+            const image = new Image();
+            image.onload = () => resolve(image);
+            image.onerror = () => reject(new Error('이미지를 불러오지 못했습니다.'));
+            image.src = src;
+        });
+    }
+
+    function getScaledDimensions(width, height, maxDimension) {
+        const longestSide = Math.max(width, height);
+        if (longestSide <= maxDimension) {
+            return { width, height };
+        }
+
+        const scale = maxDimension / longestSide;
+        return {
+            width: Math.max(1, Math.round(width * scale)),
+            height: Math.max(1, Math.round(height * scale))
+        };
+    }
+
+    function getOptimizedMimeType(file) {
+        if (file.type === 'image/png' || file.type === 'image/webp') {
+            return 'image/webp';
+        }
+
+        return 'image/jpeg';
+    }
+
+    function createCanvasSnapshot(image, maxDimension) {
+        const sourceWidth = image.naturalWidth || image.width;
+        const sourceHeight = image.naturalHeight || image.height;
+        const { width, height } = getScaledDimensions(sourceWidth, sourceHeight, maxDimension);
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+
+        canvas.width = width;
+        canvas.height = height;
+        context.drawImage(image, 0, 0, width, height);
+
+        return canvas;
+    }
+
+    function createOptimizedImageDataUrl(image, mimeType, maxDimension, quality) {
+        const canvas = createCanvasSnapshot(image, maxDimension);
+        return canvas.toDataURL(mimeType, quality);
+    }
+
+    function createOptimizedImageBlob(image, mimeType, maxDimension, quality) {
+        const canvas = createCanvasSnapshot(image, maxDimension);
+        return new Promise((resolve) => {
+            if (canvas.toBlob) {
+                canvas.toBlob((blob) => {
+                    resolve(blob || dataUrlToBlob(canvas.toDataURL(mimeType, quality)));
+                }, mimeType, quality);
+                return;
+            }
+
+            resolve(dataUrlToBlob(canvas.toDataURL(mimeType, quality)));
+        });
+    }
+
+    function createProjectId() {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+            return crypto.randomUUID();
+        }
+
+        return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function revokeProjectPreview(project) {
+        if (project && typeof project.previewUrl === 'string' && project.previewUrl.startsWith('blob:')) {
+            URL.revokeObjectURL(project.previewUrl);
+        }
+    }
+
+    function isValidBlob(obj) {
+        return obj !== null && typeof obj === 'object' && typeof obj.size === 'number' && typeof obj.type === 'string' && typeof obj.slice === 'function';
+    }
+
+    function normalizeProject(rawProject = {}, sortOrderFallback = 0) {
+        const createdAt = rawProject.createdAt || Date.now();
+        const normalizedProject = {
+            id: rawProject.id ?? createProjectId(),
+            sortOrder: typeof rawProject.sortOrder === 'number' ? rawProject.sortOrder : sortOrderFallback,
+            title: rawProject.title || '',
+            description: rawProject.description || '',
+            linkUrl: rawProject.linkUrl || '',
+            imageBlob: isValidBlob(rawProject.imageBlob) ? rawProject.imageBlob : null,
+            imageMimeType: rawProject.imageMimeType || (isValidBlob(rawProject.imageBlob) ? rawProject.imageBlob.type : ''),
+            imageSrc: typeof rawProject.imageSrc === 'string' ? rawProject.imageSrc : '',
+            previewUrl: '',
+            createdAt,
+            updatedAt: rawProject.updatedAt || createdAt
+        };
+
+        if (isValidBlob(normalizedProject.imageBlob)) {
+            normalizedProject.previewUrl = URL.createObjectURL(normalizedProject.imageBlob);
+        } else {
+            normalizedProject.previewUrl = normalizedProject.imageSrc;
+        }
+
+        return normalizedProject;
+    }
+
+    function createDefaultProjects() {
+        const baseTime = Date.now();
+        return Array.from({ length: 6 }, (_, index) => normalizeProject({
+            id: createProjectId(),
+            sortOrder: index,
+            createdAt: baseTime + index,
+            updatedAt: baseTime + index
+        }, index));
+    }
+
+    function serializeProjectForIndexedDb(project) {
+        return {
+            id: project.id,
+            sortOrder: project.sortOrder,
+            title: project.title,
+            description: project.description,
+            linkUrl: project.linkUrl,
+            imageBlob: isValidBlob(project.imageBlob) ? project.imageBlob : null,
+            imageMimeType: project.imageMimeType || '',
+            imageSrc: typeof project.imageSrc === 'string' ? project.imageSrc : '',
+            createdAt: project.createdAt,
+            updatedAt: project.updatedAt
+        };
+    }
+
+    function parseLegacyProjects() {
+        try {
+            const parsedProjects = JSON.parse(localStorage.getItem(PORTFOLIO_PROJECTS_KEY)) || [];
+            return Array.isArray(parsedProjects) ? parsedProjects : [];
+        } catch (error) {
+            console.error('기존 로컬 스토리지 프로젝트를 읽는 중 오류:', error);
+            return [];
+        }
+    }
+
+    function requestToPromise(request) {
+        return new Promise((resolve, reject) => {
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error || new Error('IndexedDB 요청이 실패했습니다.'));
+        });
+    }
+
+    function transactionToPromise(transaction) {
+        return new Promise((resolve, reject) => {
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error || new Error('IndexedDB 트랜잭션이 실패했습니다.'));
+            transaction.onabort = () => reject(transaction.error || new Error('IndexedDB 트랜잭션이 중단되었습니다.'));
+        });
+    }
+
+    function openPortfolioDatabase() {
+        return new Promise((resolve, reject) => {
+            if (!('indexedDB' in window)) {
+                reject(new Error('이 브라우저에서는 IndexedDB를 지원하지 않습니다.'));
+                return;
+            }
+
+            const request = window.indexedDB.open(PORTFOLIO_DB_NAME, PORTFOLIO_DB_VERSION);
+
+            request.onupgradeneeded = () => {
+                const database = request.result;
+                let store;
+
+                if (!database.objectStoreNames.contains(PORTFOLIO_STORE_NAME)) {
+                    store = database.createObjectStore(PORTFOLIO_STORE_NAME, { keyPath: 'id' });
+                } else {
+                    store = request.transaction.objectStore(PORTFOLIO_STORE_NAME);
+                }
+
+                if (!store.indexNames.contains('sortOrder')) {
+                    store.createIndex('sortOrder', 'sortOrder', { unique: false });
+                }
+            };
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error || new Error('IndexedDB를 열지 못했습니다.'));
+            request.onblocked = () => reject(new Error('IndexedDB가 다른 탭에 의해 잠겨 있습니다.'));
+        });
+    }
+
+    async function loadProjectsFromIndexedDb() {
+        const transaction = portfolioDb.transaction(PORTFOLIO_STORE_NAME, 'readonly');
+        const store = transaction.objectStore(PORTFOLIO_STORE_NAME);
+        const index = store.index('sortOrder');
+        const rawProjects = await requestToPromise(index.getAll());
+        await transactionToPromise(transaction);
+
+        return rawProjects.map((project, indexValue) => normalizeProject(project, indexValue));
+    }
+
+    async function putProjectsToIndexedDb(projects) {
+        const transaction = portfolioDb.transaction(PORTFOLIO_STORE_NAME, 'readwrite');
+        const store = transaction.objectStore(PORTFOLIO_STORE_NAME);
+        projects.forEach((project) => {
+            store.put(serializeProjectForIndexedDb(project));
+        });
+        await transactionToPromise(transaction);
+    }
+
+    async function putProjectToIndexedDb(project) {
+        await putProjectsToIndexedDb([project]);
+    }
+
+    async function deleteProjectFromIndexedDb(projectId) {
+        const transaction = portfolioDb.transaction(PORTFOLIO_STORE_NAME, 'readwrite');
+        transaction.objectStore(PORTFOLIO_STORE_NAME).delete(projectId);
+        await transactionToPromise(transaction);
+    }
+
+    async function migrateLegacyProjectsToIndexedDb(legacyProjects) {
+        const migratedProjects = legacyProjects.map((project, index) => {
+            let imageBlob = null;
+            let imageMimeType = '';
+
+            if (typeof project.imageSrc === 'string' && project.imageSrc.trim() !== '') {
+                try {
+                    imageBlob = dataUrlToBlob(project.imageSrc);
+                    imageMimeType = imageBlob.type || '';
+                } catch (error) {
+                    console.error('레거시 이미지 마이그레이션 중 오류:', error);
+                }
+            }
+
+            return normalizeProject({
+                id: project.id ?? createProjectId(),
+                sortOrder: index,
+                title: project.title || '',
+                description: project.description || '',
+                linkUrl: project.linkUrl || '',
+                imageBlob,
+                imageMimeType,
+                createdAt: project.createdAt || Date.now() + index,
+                updatedAt: project.updatedAt || Date.now() + index
+            }, index);
+        });
+
+        if (migratedProjects.length > 0) {
+            await putProjectsToIndexedDb(migratedProjects);
+            localStorage.setItem(PORTFOLIO_MIGRATION_FLAG_KEY, 'v1');
+        }
+
+        return migratedProjects;
+    }
+
+    function loadProjectsFromLocalStorage() {
+        return parseLegacyProjects()
+            .map((project, index) => normalizeProject({
+                id: project.id ?? createProjectId(),
+                sortOrder: typeof project.sortOrder === 'number' ? project.sortOrder : index,
+                title: project.title || '',
+                description: project.description || '',
+                linkUrl: project.linkUrl || '',
+                imageSrc: project.imageSrc || '',
+                createdAt: project.createdAt || Date.now() + index,
+                updatedAt: project.updatedAt || Date.now() + index
+            }, index))
+            .sort((left, right) => left.sortOrder - right.sortOrder);
+    }
+
+    function isFileDrag(event) {
+        return Array.from(event.dataTransfer?.types || []).includes('Files');
+    }
+
+    function clearReorderIndicators() {
+        projectsGrid.querySelectorAll('.card-container').forEach((element) => {
+            element.classList.remove('dragging', 'drop-target-before', 'drop-target-after');
+        });
+    }
+
+    function removeDragPreview() {
+        if (!dragPreviewElement) {
+            return;
+        }
+
+        dragPreviewElement.remove();
+        dragPreviewElement = null;
+    }
+
+    function createDragPreview(container) {
+        removeDragPreview();
+
+        const preview = container.cloneNode(true);
+        const rect = container.getBoundingClientRect();
+        preview.classList.remove('dragging', 'drop-target');
+        preview.style.position = 'fixed';
+        preview.style.top = '-10000px';
+        preview.style.left = '-10000px';
+        preview.style.width = `${rect.width}px`;
+        preview.style.height = `${rect.height}px`;
+        preview.style.margin = '0';
+        preview.style.pointerEvents = 'none';
+        preview.style.zIndex = '9999';
+        preview.style.opacity = '1';
+        preview.style.transform = 'translateZ(0)';
+
+        const previewCard = preview.querySelector('.card');
+        if (previewCard) {
+            previewCard.style.transition = 'none';
+            previewCard.classList.remove('flip');
+        }
+
+        const previewBack = preview.querySelector('.card-back');
+        if (previewBack) {
+            previewBack.style.display = 'none';
+        }
+
+        const previewFrontText = preview.querySelector('.front-text-wrapper');
+        if (previewFrontText) {
+            previewFrontText.style.display = 'none';
+        }
+
+        document.body.appendChild(preview);
+        dragPreviewElement = preview;
+        return {
+            element: preview,
+            offsetX: Math.min(Math.max(0, rect.width / 2), rect.width),
+            offsetY: Math.min(Math.max(0, rect.height / 2), rect.height)
+        };
+    }
+
+    function getCardContainerFromTarget(target) {
+        if (!(target instanceof Element)) {
+            return null;
+        }
+
+        return target.closest('.card-container');
+    }
+
+    function getCardReorderRect(container) {
+        const cardElement = container?.querySelector('.card');
+        return (cardElement || container).getBoundingClientRect();
+    }
+
+    function getDropTargetState(clientX, clientY) {
+        const candidateContainers = Array.from(projectsGrid.querySelectorAll('.card-container'))
+            .filter((container) => container.dataset.projectId !== draggedProjectId);
+
+        if (candidateContainers.length === 0) {
+            return {
+                container: null,
+                targetId: null,
+                insertAfter: false
+            };
+        }
+
+        // 그리드 간격을 측정하여 각 카드의 유효 영역을 확장
+        const gridStyle = getComputedStyle(projectsGrid);
+        const gridGap = parseFloat(gridStyle.rowGap || gridStyle.gap) || 64;
+        const halfGap = gridGap / 2;
+
+        // 각 카드의 확장된 셀(카드 + 주변 간격의 절반)에 대해 거리 계산
+        let closestContainer = null;
+        let closestScore = Infinity;
+        let closestRect = null;
+
+        for (const candidate of candidateContainers) {
+            const rect = getCardReorderRect(candidate);
+
+            // 카드 영역을 gap의 절반만큼 확장하여 "가상 셀" 생성 → 사각지대 제거
+            const cellLeft = rect.left - halfGap;
+            const cellRight = rect.right + halfGap;
+            const cellTop = rect.top - halfGap;
+            const cellBottom = rect.bottom + halfGap;
+
+            // 커서가 셀 내부이면 거리 = 0 (즉시 매칭)
+            const dx = clientX < cellLeft ? cellLeft - clientX
+                     : clientX > cellRight ? clientX - cellRight
+                     : 0;
+            const dy = clientY < cellTop ? cellTop - clientY
+                     : clientY > cellBottom ? clientY - cellBottom
+                     : 0;
+
+            // 수직 방향에 가중치(×2)로 같은 행 카드를 강력히 우선
+            const score = dx + dy * 2;
+
+            if (score < closestScore) {
+                closestScore = score;
+                closestContainer = candidate;
+                closestRect = rect;
+            }
+        }
+
+        if (!closestContainer) {
+            return {
+                container: null,
+                targetId: null,
+                insertAfter: false
+            };
+        }
+
+        // before/after 결정 (공간 기반: 위=before, 아래=after, 카드 위=좌우 판정)
+        let insertAfter;
+        if (clientY < closestRect.top) {
+            // 커서가 카드 위쪽 → 항상 before
+            insertAfter = false;
+        } else if (clientY > closestRect.bottom) {
+            // 커서가 카드 아래쪽 → 항상 after
+            insertAfter = true;
+        } else {
+            // 커서가 카드 영역 내 → 좌측 50% = before, 우측 50% = after
+            const threshold = closestRect.left + closestRect.width * 0.5;
+            insertAfter = clientX >= threshold;
+        }
+
+
+        return {
+            container: closestContainer,
+            targetId: closestContainer.dataset.projectId || null,
+            insertAfter
+        };
+    }
+
+    function snapshotProjectOrder() {
+        return getProjectsSortedByOrder(projectsData).map((project, index) => ({
+            id: project.id,
+            index,
+            sortOrder: project.sortOrder,
+            updatedAt: project.updatedAt
+        }));
+    }
+
+    function restoreProjectOrder(snapshot) {
+        const snapshotMap = new Map(snapshot.map((entry) => [entry.id, entry]));
+        projectsData.sort((left, right) => {
+            return snapshotMap.get(left.id).index - snapshotMap.get(right.id).index;
+        });
+        projectsData.forEach((project) => {
+            const previousEntry = snapshotMap.get(project.id);
+            if (!previousEntry) {
+                return;
+            }
+
+            project.sortOrder = previousEntry.sortOrder;
+            project.updatedAt = previousEntry.updatedAt;
+        });
+    }
+
+    async function persistProjectOrder(showAlert = true) {
+        const timestamp = Date.now();
+
+        projectsData.forEach((project, index) => {
+            project.sortOrder = index;
+            project.updatedAt = timestamp + index;
+        });
+
+        if (storageMode === 'indexeddb') {
+            return saveProjectOrderSnapshot(showAlert);
+        }
+
+        return saveProjectsData(showAlert);
+    }
+
+    async function reorderProjects(draggedId, targetId = null, insertAfter = false) {
+        projectsData = getProjectsSortedByOrder(projectsData);
+
+        const draggedKey = String(draggedId);
+        const targetKey = targetId === null ? null : String(targetId);
+        const sourceIndex = projectsData.findIndex((project) => String(project.id) === draggedKey);
+        if (sourceIndex === -1) {
+            return false;
+        }
+
+        const previousOrder = snapshotProjectOrder();
+        const [movedProject] = projectsData.splice(sourceIndex, 1);
+
+        if (targetId === null) {
+            projectsData.push(movedProject);
+        } else {
+            const targetIndex = projectsData.findIndex((project) => String(project.id) === targetKey);
+            if (targetIndex === -1 || draggedKey === targetKey) {
+                projectsData.splice(sourceIndex, 0, movedProject);
+                return false;
+            }
+
+            // Insert exactly before or after based on the pointer calculation
+            const insertionIndex = insertAfter ? targetIndex + 1 : targetIndex;
+            projectsData.splice(insertionIndex, 0, movedProject);
+        }
+
+        const changed = previousOrder.some((entry, index) => projectsData[index]?.id !== entry.id);
+        if (!changed) {
+            restoreProjectOrder(previousOrder);
+            return false;
+        }
+
+        const saved = await persistProjectOrder();
+        if (!saved) {
+            restoreProjectOrder(previousOrder);
+            syncProjectDomOrder();
+            return false;
+        }
+
+        syncProjectDomOrder();
+        return true;
+    }
+
+    async function persistProject(project, showAlert = true) {
+        if (storageMode === 'indexeddb') {
+            try {
+                await putProjectToIndexedDb(project);
+                return true;
+            } catch (error) {
+                console.error('IndexedDB 프로젝트 저장 중 오류:', error);
+                if (showAlert) {
+                    alert('프로젝트를 저장하는 중 문제가 발생했습니다.');
+                }
+                return false;
+            }
+        }
+
+        return saveProjectsData(showAlert);
+    }
+
+    async function deleteProjectFromStorage(projectId, showAlert = true) {
+        if (storageMode === 'indexeddb') {
+            try {
+                await deleteProjectFromIndexedDb(projectId);
+                return true;
+            } catch (error) {
+                console.error('IndexedDB 프로젝트 삭제 중 오류:', error);
+                if (showAlert) {
+                    alert('프로젝트를 삭제하는 중 문제가 발생했습니다.');
+                }
+                return false;
+            }
+        }
+
+        return saveProjectsData(showAlert);
+    }
+
+    async function processAndStoreImageForIndexedDb(project, file) {
+        const previousImageBlob = project.imageBlob;
+        const previousImageMimeType = project.imageMimeType;
+        const previousImageSrc = project.imageSrc;
+        const previousPreviewUrl = project.previewUrl;
+
+        try {
+            const originalDataUrl = await readFileAsDataUrl(file);
+            let finalDataUrl = originalDataUrl;
+
+            if (file.type !== 'image/gif' && file.type !== 'image/svg+xml') {
+                const image = await loadImageElement(originalDataUrl);
+                const mimeType = getOptimizedMimeType(file);
+                const maxDimension = Math.min(
+                    IMAGE_MAX_DIMENSION,
+                    Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height)
+                );
+                finalDataUrl = createOptimizedImageDataUrl(image, mimeType, maxDimension, IMAGE_INITIAL_QUALITY);
+            }
+
+            project.imageBlob = null; // No longer storing Blob to avoid Safari file:// bugs
+            project.imageMimeType = file.type || '';
+            project.imageSrc = finalDataUrl;
+            project.previewUrl = finalDataUrl;
+            project.updatedAt = Date.now();
+
+            const saved = await persistProject(project);
+            if (!saved) {
+                project.imageBlob = previousImageBlob;
+                project.imageMimeType = previousImageMimeType;
+                project.imageSrc = previousImageSrc;
+                project.previewUrl = previousPreviewUrl;
+                return null;
+            }
+
+            revokeProjectPreview({ previewUrl: previousPreviewUrl });
+            return project.previewUrl;
+        } catch (error) {
+            project.imageBlob = previousImageBlob;
+            project.imageMimeType = previousImageMimeType;
+            project.imageSrc = previousImageSrc;
+            project.previewUrl = previousPreviewUrl;
+            console.error('이미지 처리 중 오류:', error);
+            alert('이미지를 처리하는 중 문제가 발생했습니다.');
+            return null;
+        }
+    }
+
+    async function processAndStoreImageForLocalStorage(project, file) {
+        const previousImageSrc = project.imageSrc;
+        const previousPreviewUrl = project.previewUrl;
+
+        try {
+            const originalDataUrl = await readFileAsDataUrl(file);
+            project.imageBlob = null;
+            project.imageMimeType = file.type || '';
+            project.imageSrc = originalDataUrl;
+            project.previewUrl = originalDataUrl;
+            project.updatedAt = Date.now();
+
+            if (await persistProject(project, false)) {
+                return originalDataUrl;
+            }
+
+            if (file.type === 'image/gif' || file.type === 'image/svg+xml') {
+                project.imageSrc = previousImageSrc;
+                project.previewUrl = previousPreviewUrl;
+                alert('이 이미지 형식은 자동 최적화가 제한됩니다. 더 작은 파일을 사용해 주세요.');
+                return null;
+            }
+
+            const image = await loadImageElement(originalDataUrl);
+            const mimeType = getOptimizedMimeType(file);
+            let maxDimension = Math.min(
+                IMAGE_MAX_DIMENSION,
+                Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height)
+            );
+            let quality = IMAGE_INITIAL_QUALITY;
+
+            while (maxDimension >= IMAGE_MIN_DIMENSION) {
+                const optimizedDataUrl = createOptimizedImageDataUrl(image, mimeType, maxDimension, quality);
+                project.imageSrc = optimizedDataUrl;
+                project.previewUrl = optimizedDataUrl;
+                project.updatedAt = Date.now();
+
+                if (await persistProject(project, false)) {
+                    return optimizedDataUrl;
+                }
+
+                if (quality > IMAGE_MIN_QUALITY) {
+                    quality = Math.max(IMAGE_MIN_QUALITY, quality - IMAGE_QUALITY_STEP);
+                } else {
+                    maxDimension = Math.round(maxDimension * IMAGE_SCALE_STEP);
+                    quality = IMAGE_INITIAL_QUALITY;
+                }
+            }
+
+            project.imageSrc = previousImageSrc;
+            project.previewUrl = previousPreviewUrl;
+            alert('이미지를 자동으로 줄여도 저장 공간이 부족합니다. 더 작은 이미지를 사용해 주세요.');
+            return null;
+        } catch (error) {
+            project.imageSrc = previousImageSrc;
+            project.previewUrl = previousPreviewUrl;
+            console.error('이미지 처리 중 오류:', error);
+            alert('이미지를 처리하는 중 문제가 발생했습니다.');
+            return null;
+        }
+    }
+
+    async function processAndStoreImage(project, file) {
+        if (storageMode === 'indexeddb') {
+            return processAndStoreImageForIndexedDb(project, file);
+        }
+
+        return processAndStoreImageForLocalStorage(project, file);
+    }
+
+    function renderProjects() {
+        projectsGrid.innerHTML = '';
+        getProjectsSortedByOrder(projectsData).forEach((project, index) => {
+            createCard(project, index);
+        });
+    }
+
+    function clearAllPushDownState() {
+        projectsGrid.querySelectorAll('.card-container').forEach((container) => {
+            if (container.pushTimeoutId) {
+                clearTimeout(container.pushTimeoutId);
+                container.pushTimeoutId = null;
+            }
+            if (container.classList.contains('push-down')) {
+                container.classList.remove('push-down');
+                container.style.transform = '';
+            }
+        });
+    }
+
+    function syncProjectDomOrder() {
+        // DOM 재배치 전에 모든 push-down 잔여 상태 제거
+        clearAllPushDownState();
+
+        const sortedProjects = getProjectsSortedByOrder(projectsData);
+        const containersById = new Map(
+            Array.from(projectsGrid.querySelectorAll('.card-container')).map((container) => [
+                String(container.dataset.projectId),
+                container
+            ])
+        );
+
+        if (containersById.size !== sortedProjects.length) {
+            renderProjects();
+            return;
+        }
+
+        const orderedContainers = sortedProjects.map((project) => {
+            return containersById.get(String(project.id));
+        });
+
+        if (orderedContainers.some((container) => !container)) {
+            renderProjects();
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        orderedContainers.forEach((container) => {
+            fragment.appendChild(container);
+        });
+        projectsGrid.appendChild(fragment);
+    }
+
+    async function loadInitialProjects() {
+        try {
+            portfolioDb = await openPortfolioDatabase();
+            storageMode = 'indexeddb';
+
+            const storedProjects = await loadProjectsFromIndexedDb();
+            if (storedProjects.length > 0) {
+                return applyStoredProjectOrder(storedProjects);
+            }
+
+            if (localStorage.getItem(PORTFOLIO_MIGRATION_FLAG_KEY) !== 'v1') {
+                const legacyProjects = parseLegacyProjects();
+                if (legacyProjects.length > 0) {
+                    const migratedProjects = await migrateLegacyProjectsToIndexedDb(legacyProjects);
+                    if (migratedProjects.length > 0) {
+                        saveProjectOrderSnapshot(false, migratedProjects);
+                        return applyStoredProjectOrder(migratedProjects);
+                    }
+                }
+            }
+
+            const defaultProjects = createDefaultProjects();
+            await putProjectsToIndexedDb(defaultProjects);
+            saveProjectOrderSnapshot(false, defaultProjects);
+            return defaultProjects;
+        } catch (error) {
+            console.error('IndexedDB 초기화 실패, localStorage로 폴백:', error);
+            storageMode = 'localStorage';
+            portfolioDb = null;
+
+            const localProjects = applyStoredProjectOrder(loadProjectsFromLocalStorage());
+            if (localProjects.length > 0) {
+                return localProjects;
+            }
+
+            const defaultProjects = createDefaultProjects();
+            projectsData = defaultProjects;
+            saveProjectsData();
+            saveProjectOrderSnapshot(false);
+            return defaultProjects;
+        }
+    }
+
+    function createCard(project, index) {
+        const container = document.createElement('div');
+        container.className = 'card-container';
+        container.dataset.projectId = project.id;
+        container.draggable = true;
+
+        container.innerHTML = `
+            <div class="card" id="card-${project.id}">
+                <div class="card-face card-front ${project.previewUrl ? '' : 'empty'}">
+                    <img class="preview-img" src="${project.previewUrl || ''}" alt="">
+                    <button type="button" class="upload-text">Upload Image</button>
+                    <input type="file" class="file-input" accept="image/*">
+                </div>
+                <div class="card-face card-back">
+                    <textarea class="back-title" rows="1" placeholder="Title"></textarea>
+                    <textarea class="back-description" rows="2" placeholder="Description"></textarea>
+                    <input type="text" class="back-link" placeholder="Link (http://...)">
+                    <div class="card-actions">
+                        <button type="button" class="delete-btn">Delete</button>
+                    </div>
+                </div>
+            </div>
+            <div class="front-text-wrapper">
+                <div class="front-text-inner">
+                    <div class="front-text">
+                        <div class="front-title"></div>
+                        <div class="front-description"></div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        projectsGrid.appendChild(container);
+
+        const card = container.querySelector('.card');
+        const cardFront = container.querySelector('.card-front');
+        const cardBack = container.querySelector('.card-back');
+        const fileInput = container.querySelector('.file-input');
+        const previewImg = container.querySelector('.preview-img');
+        const uploadText = container.querySelector('.upload-text');
+        const backTitle = container.querySelector('.back-title');
+        const backDescription = container.querySelector('.back-description');
+        const backLink = container.querySelector('.back-link');
+        const frontTitle = container.querySelector('.front-title');
+        const frontDescription = container.querySelector('.front-description');
+        const frontTextWrapper = container.querySelector('.front-text-wrapper');
+        const deleteBtn = container.querySelector('.delete-btn');
+
+        function syncFrontText() {
+            const titleVal = backTitle.value.trim();
+            const descVal = backDescription.value.trim();
+            frontTitle.textContent = titleVal;
+            frontDescription.textContent = descVal;
+
+            if (titleVal || descVal) {
+                frontTextWrapper.classList.add('has-text');
+            } else {
+                frontTextWrapper.classList.remove('has-text');
+            }
+            if (window.recalcPushDown) window.recalcPushDown(container);
+        }
+
+        function syncFlipState() {
+            if (card.classList.contains('flip')) {
+                frontTextWrapper.classList.add('flip-hidden');
+            } else {
+                frontTextWrapper.classList.remove('flip-hidden');
+            }
+            if (window.recalcPushDown) window.recalcPushDown(container);
+        }
+
+        function normalizeTitleValue(value) {
+            return String(value || '').replace(/[\r\n]+/g, ' ');
+        }
+
+        previewImg.draggable = false;
+
+        // Allow text selection in input fields and button clicks by temporarily disabling drag when hovering them
+        [backTitle, backDescription, backLink, deleteBtn, fileInput, frontTextWrapper, uploadText].forEach(function(el) {
+            el.addEventListener('mouseenter', function() {
+                container.draggable = false;
+            });
+            el.addEventListener('mouseleave', function() {
+                container.draggable = true;
+            });
+        });
+
+        backTitle.value = normalizeTitleValue(project.title || '');
+        backDescription.value = project.description || '';
+        backLink.value = project.linkUrl || '';
+        project.title = backTitle.value;
+        syncFrontText();
+        syncFlipState();
+
+        let textSaveTimeout = null;
+        let clickCount = 0;
+        let clickTimeout = null;
+        let lastLinkOpenAt = 0;
+
+        function scheduleProjectSave() {
+            clearTimeout(textSaveTimeout);
+            textSaveTimeout = setTimeout(async () => {
+                project.updatedAt = Date.now();
+                await persistProject(project);
+            }, TEXT_SAVE_DEBOUNCE);
+        }
+
+        function updateImageState() {
+            if (project.previewUrl) {
+                cardFront.classList.remove('empty');
+            } else {
+                cardFront.classList.add('empty');
+            }
+        }
+
+        function openImagePicker() {
+            const restoreDraggable = container.draggable;
+            container.draggable = false;
+
+            try {
+                fileInput.click();
+            } catch (error) {
+                console.error('이미지 선택 창을 열지 못했습니다.', error);
+            } finally {
+                window.setTimeout(() => {
+                    container.draggable = restoreDraggable;
+                }, 0);
+            }
+        }
+
+        async function handleImageUpload(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                return;
+            }
+
+            const savedImageSrc = await processAndStoreImage(project, file);
+            if (!savedImageSrc) {
+                return;
+            }
+
+            previewImg.src = savedImageSrc;
+            updateImageState();
+        }
+
+        function getResolvedLinkUrl(rawLink) {
+            const trimmedLink = rawLink.trim();
+            if (!trimmedLink) {
+                return '';
+            }
+
+            const normalizedLink = /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(trimmedLink)
+                ? trimmedLink
+                : `https://${trimmedLink}`;
+
+            try {
+                return new URL(normalizedLink).href;
+            } catch (error) {
+                return '';
+            }
+        }
+
+        function hasUploadedImage() {
+            return Boolean(project.previewUrl && project.previewUrl.trim() !== '');
+        }
+
+        function openProjectLink() {
+            const resolvedLinkUrl = getResolvedLinkUrl(project.linkUrl || '');
+            if (!hasUploadedImage() || !resolvedLinkUrl) {
+                return false;
+            }
+
+            const now = Date.now();
+            if (now - lastLinkOpenAt < LINK_OPEN_COOLDOWN) {
+                return true;
+            }
+
+            lastLinkOpenAt = now;
+
+            const tempLink = document.createElement('a');
+            tempLink.href = resolvedLinkUrl;
+            tempLink.target = '_blank';
+            tempLink.rel = 'noopener noreferrer';
+            tempLink.style.display = 'none';
+            document.body.appendChild(tempLink);
+            tempLink.click();
+            tempLink.remove();
+
+            return true;
+        }
+
+        function handleFrontClickSequence(count) {
+            if (count === 2) {
+                card.classList.toggle('flip');
+                syncFlipState();
+                if (card.classList.contains('flip')) {
+                    setTimeout(() => backTitle.focus(), 300);
+                }
+                return;
+            }
+
+            if (count !== 1) return;
+
+            if (!hasUploadedImage()) {
+                openImagePicker();
+                return;
+            }
+
+            const hasLinkValue = backLink.value.trim() !== '';
+            if (hasLinkValue && !openProjectLink()) {
+                alert('유효한 링크(URL)를 입력해 주세요.');
+            }
+        }
+
+        function handleBackClickSequence(count) {
+            if (count >= 2) {
+                card.classList.toggle('flip');
+                syncFlipState();
+            }
+        }
+
+        card.addEventListener('click', function (e) {
+            if (
+                e.target === backTitle ||
+                e.target === backDescription ||
+                e.target === backLink ||
+                e.target === deleteBtn ||
+                e.target === fileInput
+            ) {
+                return;
+            }
+
+            clearTimeout(clickTimeout);
+            clickCount += 1;
+
+            clickTimeout = setTimeout(function () {
+                if (card.classList.contains('flip')) {
+                    handleBackClickSequence(clickCount);
+                } else {
+                    handleFrontClickSequence(clickCount);
+                }
+
+                clickCount = 0;
+                clickTimeout = null;
+            }, CLICK_SEQUENCE_DELAY);
+        });
+
+        card.addEventListener('dblclick', function (e) {
+            e.preventDefault();
+        });
+
+        uploadText.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openImagePicker();
+        });
+
+        cardFront.addEventListener('click', (e) => {
+            if (!hasUploadedImage()) {
+                return;
+            }
+
+            if (e.detail >= 3) {
+                clearTimeout(clickTimeout);
+                clickCount = 0;
+                clickTimeout = null;
+                e.stopPropagation();
+                openImagePicker();
+            }
+        });
+
+        deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+
+            const projectIndex = projectsData.findIndex((item) => item.id === project.id);
+            if (projectIndex === -1) {
+                return;
+            }
+
+            clearTimeout(textSaveTimeout);
+
+            const [removedProject] = projectsData.splice(projectIndex, 1);
+            deleteProjectFromStorage(removedProject.id).then((saved) => {
+                if (!saved) {
+                    projectsData.splice(projectIndex, 0, removedProject);
+                    return;
+                }
+
+                saveProjectOrderSnapshot(false);
+                revokeProjectPreview(removedProject);
+                projectsGrid.removeChild(container);
+            });
+        });
+
+        fileInput.addEventListener('change', function () {
+            handleImageUpload(this.files[0]);
+            this.value = '';
+        });
+
+        backTitle.addEventListener('input', function () {
+            const normalizedTitle = normalizeTitleValue(this.value);
+            if (this.value !== normalizedTitle) {
+                const nextCursorPosition = Math.min(normalizedTitle.length, this.selectionStart || 0);
+                this.value = normalizedTitle;
+                this.setSelectionRange(nextCursorPosition, nextCursorPosition);
+            }
+
+            project.title = this.value;
+            syncFrontText();
+            scheduleProjectSave();
+        });
+
+        backTitle.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+            }
+        });
+
+        backDescription.addEventListener('input', function () {
+            project.description = this.value;
+            syncFrontText();
+            scheduleProjectSave();
+        });
+
+        backLink.addEventListener('input', function () {
+            project.linkUrl = this.value;
+            scheduleProjectSave();
+        });
+
+        cardFront.addEventListener('dragenter', (e) => {
+            if (!isFileDrag(e)) return;
+            e.preventDefault();
+            e.stopPropagation();
+        });
+
+        cardFront.addEventListener('dragover', (e) => {
+            if (!isFileDrag(e)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.dataTransfer.dropEffect = 'copy';
+        });
+
+        cardFront.addEventListener('dragleave', (e) => {
+            if (!isFileDrag(e)) return;
+            e.preventDefault();
+            e.stopPropagation();
+        });
+
+        cardFront.addEventListener('drop', (e) => {
+            if (!isFileDrag(e)) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleImageUpload(e.dataTransfer.files[0]);
+            }
+        });
+    }
+
+    projectsGrid.addEventListener('dragstart', (e) => {
+        const targetContainer = getCardContainerFromTarget(e.target);
+        if (!targetContainer) {
+            return;
+        }
+
+        draggedProjectId = targetContainer.dataset.projectId;
+        targetContainer.classList.add('dragging');
+        projectsGrid.classList.add('is-reordering');
+
+        // 드래그 시작 시 뒤집힌 카드를 앞면으로 되돌림
+        const draggedCard = targetContainer.querySelector('.card');
+        if (draggedCard && draggedCard.classList.contains('flip')) {
+            draggedCard.classList.remove('flip');
+            const frontTextWrapper = targetContainer.querySelector('.front-text-wrapper');
+            if (frontTextWrapper) {
+                frontTextWrapper.classList.remove('flip-hidden');
+            }
+        }
+
+        // 드래그 시작 시 모든 push-down 상태 즉시 정리
+        clearAllPushDownState();
+
+        if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData(CARD_REORDER_MIME, draggedProjectId);
+            e.dataTransfer.setData('text/plain', draggedProjectId);
+
+            const dragPreview = createDragPreview(targetContainer);
+            e.dataTransfer.setDragImage(dragPreview.element, dragPreview.offsetX, dragPreview.offsetY);
+        }
+    });
+
+    projectsGrid.addEventListener('dragover', (e) => {
+        if (isFileDrag(e) || !draggedProjectId) {
+            return;
+        }
+
+        e.preventDefault();
+        if (e.dataTransfer) {
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        const dropTargetState = getDropTargetState(e.clientX, e.clientY);
+        clearReorderIndicators();
+
+        if (!dropTargetState.container || dropTargetState.targetId === draggedProjectId) {
+            const draggingContainer = projectsGrid.querySelector(`[data-project-id="${draggedProjectId}"]`);
+            draggingContainer?.classList.add('dragging');
+            return;
+        }
+
+        if (dropTargetState.insertAfter) {
+            dropTargetState.container.classList.add('drop-target-after');
+        } else {
+            dropTargetState.container.classList.add('drop-target-before');
+        }
+        const draggingContainer = projectsGrid.querySelector(`[data-project-id="${draggedProjectId}"]`);
+        draggingContainer?.classList.add('dragging');
+    });
+
+    projectsGrid.addEventListener('drop', async (e) => {
+        if (isFileDrag(e) || !draggedProjectId) {
+            return;
+        }
+
+        e.preventDefault();
+
+        const draggedId = draggedProjectId;
+        const dropTargetState = getDropTargetState(e.clientX, e.clientY);
+        clearReorderIndicators();
+        removeDragPreview();
+        draggedProjectId = null;
+        projectsGrid.classList.remove('is-reordering');
+
+        if (!dropTargetState.container) {
+            await reorderProjects(draggedId, null);
+            return;
+        }
+
+        const targetId = dropTargetState.targetId;
+        if (!targetId || targetId === draggedId) {
+            return;
+        }
+
+        await reorderProjects(draggedId, targetId, dropTargetState.insertAfter);
+    });
+
+    projectsGrid.addEventListener('dragend', () => {
+        clearReorderIndicators();
+        removeDragPreview();
+        draggedProjectId = null;
+        projectsGrid.classList.remove('is-reordering');
+    });
+
+    addProjectBtn.addEventListener('click', async () => {
+        const nextSortOrder = projectsData.reduce((highest, project) => {
+            return Math.max(highest, typeof project.sortOrder === 'number' ? project.sortOrder : -1);
+        }, -1) + 1;
+        const newProject = normalizeProject({
+            id: createProjectId(),
+            sortOrder: nextSortOrder,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+        }, nextSortOrder);
+
+        projectsData.push(newProject);
+
+        const saved = await persistProject(newProject);
+        if (!saved) {
+            projectsData = projectsData.filter((project) => project.id !== newProject.id);
+            return;
+        }
+
+        saveProjectOrderSnapshot(false);
+        createCard(newProject, projectsData.length - 1);
+
+        setTimeout(() => {
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: 'smooth'
+            });
+        }, 100);
+    });
+
+    window.addEventListener('beforeunload', () => {
+        projectsData.forEach((project) => revokeProjectPreview(project));
+    });
+
+    async function initializePortfolio() {
+        addProjectBtn.disabled = true;
+        projectsData = await loadInitialProjects();
+        renderProjects();
+        addProjectBtn.disabled = false;
+    }
+
+    initializePortfolio();
+
+    // Push only the card directly below when front-text expands on hover
+    function getGridColumnCount() {
+        const style = getComputedStyle(projectsGrid);
+        return style.gridTemplateColumns.split(' ').length;
+    }
+
+    function setupPushDown() {
+        let hoveredContainer = null;
+        let pushedContainer = null;
+
+        function updatePushDownTarget(container, targetPushedContainer, isHovered) {
+            if (!targetPushedContainer) return;
+            const wrapper = container.querySelector('.front-text-wrapper');
+            const inner = container.querySelector('.front-text-inner');
+            
+            let height = 0;
+            if (isHovered && wrapper && inner && wrapper.classList.contains('has-text') && !wrapper.classList.contains('flip-hidden')) {
+                height = inner.scrollHeight;
+            }
+            
+            if (height > 0) {
+                targetPushedContainer.style.transform = `translateZ(0) translateY(${height}px)`;
+            } else {
+                targetPushedContainer.style.transform = 'translateZ(0) translateY(0px)';
+            }
+        }
+
+        window.recalcPushDown = function(changedContainer) {
+            if (changedContainer === hoveredContainer && pushedContainer) {
+                updatePushDownTarget(hoveredContainer, pushedContainer, true);
+            }
+        };
+
+        projectsGrid.addEventListener('mouseover', (e) => {
+            if (projectsGrid.classList.contains('is-reordering')) return;
+
+            const container = e.target.closest('.card-container');
+            if (!container) return;
+
+            const related = e.relatedTarget;
+            if (related && container.contains(related)) return;
+
+            if (container === hoveredContainer) return;
+
+            hoveredContainer = container;
+
+            const containers = Array.from(projectsGrid.querySelectorAll('.card-container'));
+            const idx = containers.indexOf(container);
+            const cols = getGridColumnCount();
+            const belowIdx = idx + cols;
+
+            if (belowIdx < containers.length) {
+                pushedContainer = containers[belowIdx];
+                
+                if (pushedContainer.pushTimeoutId) {
+                    clearTimeout(pushedContainer.pushTimeoutId);
+                    pushedContainer.pushTimeoutId = null;
+                }
+                
+                pushedContainer.classList.add('push-down');
+                updatePushDownTarget(hoveredContainer, pushedContainer, true);
+            } else {
+                pushedContainer = null;
+            }
+        });
+
+        projectsGrid.addEventListener('mouseout', (e) => {
+            const container = e.target.closest('.card-container');
+            if (!container || container !== hoveredContainer) return;
+
+            const related = e.relatedTarget;
+            if (related && container.contains(related)) return;
+
+            updatePushDownTarget(hoveredContainer, pushedContainer, false);
+            
+            const pc = pushedContainer;
+            if (pc) {
+                pc.pushTimeoutId = setTimeout(() => {
+                    pc.classList.remove('push-down');
+                    pc.style.transform = '';
+                    pc.pushTimeoutId = null;
+                }, 500); // Wait for the 0.49s transition to finish
+            }
+
+            hoveredContainer = null;
+            pushedContainer = null;
+        });
+    }
+
+    setupPushDown();
+
+</script>
+</body>
+</html>
